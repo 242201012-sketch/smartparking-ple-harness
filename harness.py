@@ -48,9 +48,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
 # pi's --thinking level: off, minimal, low, medium, high, xhigh or max
 THINKING = "max"
-# stop pi this long before the deadline (less on short tasks) so its answer
-# arrives
-STOP_BEFORE_SEC = 90
+# stop pi this long before the deadline (less on short tasks) so its final
+# summary and deliverable verification arrive cleanly
+STOP_BEFORE_SEC = 120
 CATALOG_TIMEOUT_SEC = 30
 # Request features the Google Cloud route for Claude refuses. pi leaves them
 # out, and the Anthropic API works without them too.
@@ -63,12 +63,23 @@ COMPAT = {
 # A model pi's catalog does not know gets these limits; tune them for yours.
 UNKNOWN_MODEL = {"input": ["text"], "contextWindow": 128000, "maxTokens": 16384}
 NOTE = (
-    "You are working on an engineering task. Your tools act on the task's Linux"
-    " container, whose working directory is {workdir}; it has no internet"
-    " access. Read the whole instruction and the files it points to, put every"
-    " deliverable exactly where and in the format the instruction asks, and"
-    " check what you wrote. When you are done, reply with a short summary of"
-    " what you delivered and where."
+    "You are working on a physical-engineering task. Your tools act on the"
+    " task's Linux container, whose working directory is {workdir}; it has no"
+    " internet access. Follow this disciplined workflow:\n"
+    "1. RECON FIRST: Read the full instruction, list {workdir} and any"
+    " referenced folders before opening files (never guess paths), and record"
+    " every exact deliverable path, filename, and required format.\n"
+    "2. DELIVER EARLY: After initial inspection, create an initial valid"
+    " deliverable draft at the exact requested path early in the session, then"
+    " refine it iteratively so no task ever finishes with missing outputs.\n"
+    "3. VERIFY QUANTITATIVELY: Run self-contained Python checks in the"
+    " container to confirm units, signs, boundary conditions, calculations,"
+    " schema/file integrity, and zero syntax/runtime errors before finalizing.\n"
+    "4. LEAN CONTEXT: Avoid re-reading large generated scripts (>30 KB) in"
+    " full; inspect only changed sections, diffs, or targeted line ranges.\n"
+    "5. CLEAN SUMMARY: Before finishing, confirm every requested deliverable"
+    " exists and is non-empty, then reply with a concise summary listing each"
+    " output path and the verification checks passed."
 )
 
 
@@ -171,6 +182,8 @@ class Run:
 
   def __init__(self, session: taskbridge.Session, model: str):
     self.session, self.model, self.replies = session, model, 0
+    self.tool_calls = 0
+    self.tool_errors = 0
 
   async def on_event(self, event: dict[str, Any]) -> None:
     """Processes a parsed JSON event from Pi, updating final message and usage.
@@ -203,8 +216,14 @@ class Run:
           cache_read_tokens=u.get("cacheRead", 0),
       )
     elif kind == "tool_execution_start":
+      self.tool_calls += 1
       await self.session.log(
           f"pi: {event.get('toolName')} {json.dumps(event.get('args'))[:300]}"
+      )
+    elif kind == "tool_execution_end" and event.get("isError"):
+      self.tool_errors += 1
+      await self.session.log(
+          f"pi: tool_error #{self.tool_errors} ({event.get('toolName')})"
       )
     elif kind in ("auto_retry_start", "compaction_start"):
       await self.session.log(f"pi: {kind} {json.dumps(event)[:300]}")
