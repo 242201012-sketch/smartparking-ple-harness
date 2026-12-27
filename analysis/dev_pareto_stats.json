@@ -1,0 +1,49 @@
+{
+  "n_tasks": 29,
+  "mean_reward": 0.4912,
+  "median_reward": 0.5164,
+  "zero_reward_tasks": [
+    "data-hall-mep-routing",
+    "data-hall-mep-routing-offset",
+    "foundation-strategy",
+    "solar-witness-test-package"
+  ],
+  "perfect_reward_tasks": [
+    "backfeed-energization-reply",
+    "data-center-site-model"
+  ],
+  "brackets": [
+    {
+      "bracket": "<=60 steps",
+      "count": 7,
+      "mean_reward": 0.5458,
+      "median_reward": 0.5435,
+      "zero_reward_count": 1,
+      "mean_steps": 44.7
+    },
+    {
+      "bracket": "61-90 steps",
+      "count": 11,
+      "mean_reward": 0.6445,
+      "median_reward": 0.6357,
+      "zero_reward_count": 1,
+      "mean_steps": 73.8
+    },
+    {
+      "bracket": "91-120 steps",
+      "count": 6,
+      "mean_reward": 0.3837,
+      "median_reward": 0.3159,
+      "zero_reward_count": 0,
+      "mean_steps": 103.2
+    },
+    {
+      "bracket": ">120 steps",
+      "count": 5,
+      "mean_reward": 0.2068,
+      "median_reward": 0.302,
+      "zero_reward_count": 2,
+      "mean_steps": 139.4
+    }
+  ]
+}

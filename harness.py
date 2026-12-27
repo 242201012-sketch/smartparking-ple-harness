@@ -47,10 +47,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 # npm ci, from package-lock.json
 PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
 # pi's --thinking level: off, minimal, low, medium, high, xhigh or max
-THINKING = "max"
+# Configurable via PLE_THINKING env var for controlled score-vs-cost sweeps.
+THINKING = os.environ.get("PLE_THINKING", "high").strip().lower() or "high"
 # stop pi this long before the deadline (less on short tasks) so its final
 # summary and deliverable verification arrive cleanly
-STOP_BEFORE_SEC = 120
+STOP_BEFORE_SEC = int(os.environ.get("PLE_STOP_BEFORE_SEC", "120"))
+RECOVERY_MIN_REMAINING_SEC = 180
+MAX_ERROR_STREAK_WARN = 4
 CATALOG_TIMEOUT_SEC = 30
 # Request features the Google Cloud route for Claude refuses. pi leaves them
 # out, and the Anthropic API works without them too.
@@ -184,6 +187,22 @@ class Run:
     self.session, self.model, self.replies = session, model, 0
     self.tool_calls = 0
     self.tool_errors = 0
+    self.consecutive_errors = 0
+    self.written_files: set[str] = set()
+
+  def _record_possible_write(self, tool_name: str, args: Any) -> None:
+    if not isinstance(args, dict):
+      return
+    name_low = (tool_name or "").lower()
+    if name_low in ("write", "edit", "write_file"):
+      path = args.get("path") or args.get("file_path")
+      if isinstance(path, str) and path.strip():
+        self.written_files.add(path.strip())
+    elif name_low in ("bash", "exec"):
+      cmd = str(args.get("command") or "")
+      # Detect common file-producing shell/python operations in the task container
+      if any(tok in cmd for tok in (">", ".save(", ".to_csv(", ".to_excel(", "write_text(", "open(", "savefig(", "docx", "xlsx", "pdf", "ifc")):
+        self.written_files.add("<bash-artifact>")
 
   async def on_event(self, event: dict[str, Any]) -> None:
     """Processes a parsed JSON event from Pi, updating final message and usage.
@@ -217,14 +236,27 @@ class Run:
       )
     elif kind == "tool_execution_start":
       self.tool_calls += 1
+      tname = str(event.get("toolName") or "")
+      targs = event.get("args")
+      self._record_possible_write(tname, targs)
       await self.session.log(
-          f"pi: {event.get('toolName')} {json.dumps(event.get('args'))[:300]}"
+          f"pi: {tname} {json.dumps(targs)[:300]}"
       )
-    elif kind == "tool_execution_end" and event.get("isError"):
-      self.tool_errors += 1
-      await self.session.log(
-          f"pi: tool_error #{self.tool_errors} ({event.get('toolName')})"
-      )
+    elif kind == "tool_execution_end":
+      if event.get("isError"):
+        self.tool_errors += 1
+        self.consecutive_errors += 1
+        await self.session.log(
+            f"pi: tool_error #{self.tool_errors}"
+            f" (streak={self.consecutive_errors}, tool={event.get('toolName')})"
+        )
+        if self.consecutive_errors == MAX_ERROR_STREAK_WARN:
+          await self.session.log(
+              "pi: [watchdog] consecutive tool-error streak detected;"
+              " verify exact paths and schema before retrying"
+          )
+      else:
+        self.consecutive_errors = 0
     elif kind in ("auto_retry_start", "compaction_start"):
       await self.session.log(f"pi: {kind} {json.dumps(event)[:300]}")
 
@@ -313,6 +345,43 @@ async def solve(session: taskbridge.Session) -> str:
           stdin=session.instruction.encode(),
           stop_before_sec=STOP_BEFORE_SEC,
           log_prefix="pi: ",
+      )
+      # Zero-deliverable watchdog: if the agent exited cleanly without writing
+      # any artifact and ample task budget remains, execute one concise
+      # recovery pass to materialize and verify the requested output files.
+      remaining = getattr(session, "remaining_sec", lambda: 0.0)()
+      if (
+          done.code == 0
+          and not run.written_files
+          and remaining >= RECOVERY_MIN_REMAINING_SEC
+      ):
+        await session.log(
+            "pi: [watchdog] zero deliverables detected after primary pass;"
+            f" launching recovery pass ({remaining:.0f}s remaining)"
+        )
+        recovery_prompt = (
+            "ZERO-DELIVERABLE WATCHDOG ALERT: Your previous pass completed"
+            " without writing any output files to disk. Immediately review the"
+            " task requirements below, write every required deliverable to its"
+            " exact requested path, run a quick Python check confirming the"
+            " files are non-empty and numerically valid, and return a concise"
+            " summary.\n\nORIGINAL TASK:\n"
+            + session.instruction
+        )
+        done = await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=run.on_line,
+            stdin=recovery_prompt.encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi-recovery: ",
+        )
+      await session.log(
+          f"pi: summary replies={run.replies} tool_calls={run.tool_calls}"
+          f" tool_errors={run.tool_errors}"
+          f" written_artifacts={len(run.written_files)}"
       )
   if not run.replies:
     raise RuntimeError(

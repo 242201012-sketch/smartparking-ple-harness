@@ -1,6 +1,8 @@
 [
   {
     "task": "backfeed-energization-reply",
+    "reward": 1.0,
+    "ended": "ok",
     "steps": 69,
     "has_files": true,
     "n_files": 3,
@@ -24,6 +26,8 @@
   },
   {
     "task": "cooling-water-flush-plan",
+    "reward": 0.461348,
+    "ended": "ok",
     "steps": 111,
     "has_files": true,
     "n_files": 1,
@@ -47,6 +51,8 @@
   },
   {
     "task": "data-center-site-model",
+    "reward": 1.0,
+    "ended": "ok",
     "steps": 39,
     "has_files": true,
     "n_files": 1,
@@ -70,6 +76,8 @@
   },
   {
     "task": "data-hall-device-takeoff",
+    "reward": 0.382609,
+    "ended": "ok",
     "steps": 151,
     "has_files": true,
     "n_files": 1,
@@ -92,6 +100,8 @@
   },
   {
     "task": "data-hall-mep-routing",
+    "reward": 0.0,
+    "ended": "ok",
     "steps": 124,
     "has_files": true,
     "n_files": 1,
@@ -115,6 +125,8 @@
   },
   {
     "task": "data-hall-mep-routing-offset",
+    "reward": 0.0,
+    "ended": "ok",
     "steps": 160,
     "has_files": true,
     "n_files": 1,
@@ -138,6 +150,8 @@
   },
   {
     "task": "division-26-specifications",
+    "reward": 0.34937,
+    "ended": "ok",
     "steps": 137,
     "has_files": true,
     "n_files": 1,
@@ -159,6 +173,8 @@
   },
   {
     "task": "emergency-spillway-check",
+    "reward": 0.621622,
+    "ended": "ok",
     "steps": 68,
     "has_files": true,
     "n_files": 1,
@@ -182,6 +198,8 @@
   },
   {
     "task": "engineers-estimate-check",
+    "reward": 0.543478,
+    "ended": "ok",
     "steps": 39,
     "has_files": true,
     "n_files": 1,
@@ -205,6 +223,8 @@
   },
   {
     "task": "eor-review-corrections",
+    "reward": 0.301961,
+    "ended": "ok",
     "steps": 125,
     "has_files": true,
     "n_files": 1,
@@ -227,6 +247,8 @@
   },
   {
     "task": "fill-compaction-acceptance",
+    "reward": 0.675926,
+    "ended": "ok",
     "steps": 58,
     "has_files": true,
     "n_files": 3,
@@ -251,6 +273,8 @@
   },
   {
     "task": "fire-solve-convergence",
+    "reward": 0.635659,
+    "ended": "ok",
     "steps": 65,
     "has_files": true,
     "n_files": 2,
@@ -274,6 +298,8 @@
   },
   {
     "task": "fire-test-validation-memo",
+    "reward": 0.807692,
+    "ended": "ok",
     "steps": 65,
     "has_files": true,
     "n_files": 1,
@@ -298,6 +324,8 @@
   },
   {
     "task": "footing-settlement-verification",
+    "reward": 0.532258,
+    "ended": "ok",
     "steps": 66,
     "has_files": true,
     "n_files": 2,
@@ -322,6 +350,8 @@
   },
   {
     "task": "foundation-strategy",
+    "reward": 0.0,
+    "ended": "ok",
     "steps": 73,
     "has_files": false,
     "n_files": 0,
@@ -345,6 +375,8 @@
   },
   {
     "task": "frame-extension-method",
+    "reward": 0.8063,
+    "ended": "ok",
     "steps": 81,
     "has_files": true,
     "n_files": 1,
@@ -368,6 +400,8 @@
   },
   {
     "task": "heat-rejection-life-cycle-cost",
+    "reward": 0.692462,
+    "ended": "ok",
     "steps": 115,
     "has_files": true,
     "n_files": 1,
@@ -391,6 +425,8 @@
   },
   {
     "task": "landscape-sheet-revision",
+    "reward": 0.857143,
+    "ended": "ok",
     "steps": 60,
     "has_files": true,
     "n_files": 1,
@@ -414,6 +450,8 @@
   },
   {
     "task": "les-mesh-resolution",
+    "reward": 0.536585,
+    "ended": "ok",
     "steps": 41,
     "has_files": true,
     "n_files": 1,
@@ -437,6 +475,8 @@
   },
   {
     "task": "lv-cable-sizing",
+    "reward": 0.906575,
+    "ended": "ok",
     "steps": 76,
     "has_files": true,
     "n_files": 1,
@@ -459,6 +499,8 @@
   },
   {
     "task": "mv-conveyance-study",
+    "reward": 0.353437,
+    "ended": "ok",
     "steps": 90,
     "has_files": true,
     "n_files": 1,
@@ -480,6 +522,8 @@
   },
   {
     "task": "permission-to-operate-memo",
+    "reward": 0.909091,
+    "ended": "ok",
     "steps": 90,
     "has_files": true,
     "n_files": 3,
@@ -503,6 +547,8 @@
   },
   {
     "task": "pre-application-capacity-response",
+    "reward": 0.230769,
+    "ended": "ok",
     "steps": 91,
     "has_files": true,
     "n_files": 3,
@@ -527,6 +573,8 @@
   },
   {
     "task": "roof-deck-design",
+    "reward": 0.285714,
+    "ended": "ok",
     "steps": 97,
     "has_files": true,
     "n_files": 1,
@@ -549,6 +597,8 @@
   },
   {
     "task": "seismic-diaphragm-shear",
+    "reward": 0.315966,
+    "ended": "ok",
     "steps": 94,
     "has_files": true,
     "n_files": 1,
@@ -571,6 +621,8 @@
   },
   {
     "task": "shoring-design-verification",
+    "reward": 0.516393,
+    "ended": "ok",
     "steps": 69,
     "has_files": true,
     "n_files": 3,
@@ -595,6 +647,8 @@
   },
   {
     "task": "solar-supplemental-review",
+    "reward": 0.207792,
+    "ended": "ok",
     "steps": 54,
     "has_files": true,
     "n_files": 1,
@@ -619,6 +673,8 @@
   },
   {
     "task": "solar-witness-test-package",
+    "reward": 0.0,
+    "ended": "ok",
     "steps": 22,
     "has_files": false,
     "n_files": 0,
@@ -640,6 +696,8 @@
   },
   {
     "task": "wind-diaphragm-shear",
+    "reward": 0.315873,
+    "ended": "ok",
     "steps": 111,
     "has_files": true,
     "n_files": 1,
